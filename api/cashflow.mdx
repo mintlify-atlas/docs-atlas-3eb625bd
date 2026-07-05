@@ -1,0 +1,83 @@
+---
+title: "GET /api/finance/cashflow — Monthly Cash Flow Series"
+sidebarTitle: "GET /cashflow"
+description: "GET /api/finance/cashflow returns monthly income, expense, net, and cumulative net profit. Use for cash flow, burn rate, and profitability-over-time questions."
+---
+
+The `/api/finance/cashflow` endpoint returns a month-by-month breakdown of income, expense, and net profit, along with a running cumulative net that accumulates from the start of the requested range. Unlike `/api/finance/summary`, which collapses the entire date range into a single set of totals, `/api/finance/cashflow` preserves the monthly structure — making it the right choice for cash flow analysis, burn rate questions, and any chart that needs to show how profitability evolved over time rather than just what it was in aggregate.
+
+## Request
+
+<ParamField query="from" type="string" required>
+  Start of the date range in `YYYY-MM-DD` format. The response series begins with the month containing this date.
+</ParamField>
+
+<ParamField query="to" type="string" required>
+  End of the date range in `YYYY-MM-DD` format. The response series ends with the month containing this date.
+</ParamField>
+
+## Response
+
+The response is an array of `CashflowPoint` objects in chronological order, one per calendar month in the requested range.
+
+<ResponseField name="period" type="string">
+  The first day of the calendar month, in `YYYY-MM-DD` format.
+</ResponseField>
+
+<ResponseField name="income" type="number">
+  Total income across all departments and revenue categories for this month.
+</ResponseField>
+
+<ResponseField name="expense" type="number">
+  Total expense across all departments and expense categories for this month.
+</ResponseField>
+
+<ResponseField name="net" type="number">
+  Net profit for this month, calculated as `income - expense`.
+</ResponseField>
+
+<ResponseField name="cumulativeNet" type="number">
+  Running total of `net` from the first period in the response through the current period. The cumulative net resets to zero at the `from` date — it does not carry forward any balance from before the requested range.
+</ResponseField>
+
+## Example
+
+### Request
+
+```bash
+curl "http://localhost:3000/api/finance/cashflow?from=2025-01-01&to=2025-12-31"
+```
+
+### Response (truncated)
+
+```json
+[
+  {
+    "period": "2025-01-01",
+    "income": 98500,
+    "expense": 82000,
+    "net": 16500,
+    "cumulativeNet": 16500
+  },
+  {
+    "period": "2025-02-01",
+    "income": 102300,
+    "expense": 85100,
+    "net": 17200,
+    "cumulativeNet": 33700
+  }
+]
+```
+
+## Error Response
+
+```json
+{
+  "error": {
+    "formErrors": [],
+    "fieldErrors": {
+      "to": ["Required"]
+    }
+  }
+}
+```

@@ -1,20 +1,81 @@
 ---
-title: "Introduction"
-description: "Welcome to your project"
+title: "Financial Analytics Agent"
+sidebarTitle: "Home"
+description: "An AI-powered financial analytics agent for Northwind Labs. Ask natural-language questions about revenue, expenses, budgets, and anomalies — get real charts back."
 ---
 
-Write a short description of your product here. What it does, who it's for, and what they can accomplish with it.
+The Financial Analytics Agent is a full-stack demo application that pairs a Mistral-powered AI agent with a Next.js web chat UI. Ask questions like "How did marketing spend trend last quarter?" or "Which department went over budget this month?" — the agent calls the right analytics tool, fetches live data from Postgres, and renders an interactive chart directly in the chat alongside a concise interpretation.
 
-<Tip>
-  Ready to make this your own? Start by editing this page. Update your `docs.json` file to customize your site. Then fill out the [Quickstart](/quickstart) page.
-</Tip>
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Clone, configure environment variables, seed the database, and run the app in minutes.
+  </Card>
+  <Card title="Architecture" icon="diagram-project" href="/architecture">
+    Understand how the web chat, REST API, and eve agent share a single analytics library.
+  </Card>
+  <Card title="Analytics Tools" icon="chart-line" href="/features/analytics-tools">
+    Explore the eight analytics tools — summary, trend, cashflow, anomalies, and more.
+  </Card>
+  <Card title="API Reference" icon="code" href="/api/overview">
+    Browse all Finance REST API endpoints with parameters and response shapes.
+  </Card>
+</CardGroup>
 
-<Card title="Quickstart" icon="rocket" href="/quickstart">
-  This card links to the quickstart page in your project.
-</Card>
-<Card title="Components" icon="puzzle-piece" href="https://mintlify.com/docs/components">
-  Add cards, callouts, steps, tabs, and more to design and structure your pages.
-</Card>
-<Card title="Settings" icon="gear" href="https://mintlify.com/docs/organize/settings">
-  Set your site name, branding, and navigation in the `docs.json` file.
-</Card>
+## What it does
+
+The agent acts as a senior financial analyst for a fictional company. It never invents numbers — every figure in its answers comes directly from a tool call against the database. Responses pair a chart with a short interpretation, giving busy executives the answer first and the supporting data second.
+
+<CardGroup cols={3}>
+  <Card title="Agent Chat" icon="message-bot" href="/features/agent-chat">
+    Web chat UI powered by the eve framework with inline chart rendering.
+  </Card>
+  <Card title="Chart Rendering" icon="chart-bar" href="/features/chart-rendering">
+    Per-tool Recharts visualizations with a shared palette and light/dark support.
+  </Card>
+  <Card title="Data Layer" icon="database" href="/data/schema">
+    Postgres schema and ~3 years of deterministic synthetic financial data.
+  </Card>
+  <Card title="Configuration" icon="gear" href="/configuration/environment">
+    Environment variables, agent model settings, and Vercel deployment.
+  </Card>
+  <Card title="Evals" icon="flask-conical" href="/development/evals">
+    Regression test suite guarding known model failure modes.
+  </Card>
+  <Card title="Extending" icon="puzzle-piece" href="/development/extending">
+    Step-by-step guide to adding a new analytic end-to-end.
+  </Card>
+</CardGroup>
+
+## Key capabilities
+
+- **Natural-language Q&A** — ask any finance question in plain English; the agent selects the right tool automatically
+- **Eight analytics tools** — summary, trend, category breakdown, cashflow, budget status, anomaly detection, profitability, and data overview
+- **Shared analytics library** — REST API routes and agent tools call the same `finance.ts` functions, keeping logic in one place
+- **Statistical anomaly detection** — flags expense transactions exceeding mean + threshold × stddev within each category
+- **Session-aware instructions** — today's date and the live data range are injected fresh each session; no hardcoded dates
+- **Eval suite** — deterministic regression tests covering category filter correctness, period-comparison direction, and more
+
+<Steps>
+  <Step title="Clone the repository">
+    ```bash
+    git clone https://github.com/astrxnomo/financial-analytics-agent.git
+    cd financial-analytics-agent
+    pnpm install
+    ```
+  </Step>
+  <Step title="Set up environment variables">
+    Copy `.env.example` to `.env.local` and add your `DATABASE_URL` and Mistral API credentials.
+  </Step>
+  <Step title="Migrate and seed the database">
+    ```bash
+    pnpm db:migrate
+    pnpm db:seed
+    ```
+  </Step>
+  <Step title="Start the development server">
+    ```bash
+    pnpm dev
+    ```
+    Open [http://localhost:3000](http://localhost:3000) and start asking financial questions.
+  </Step>
+</Steps>

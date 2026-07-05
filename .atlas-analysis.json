@@ -1,0 +1,106 @@
+{
+  "projectType": "saas",
+  "projectName": "Financial Analytics Agent",
+  "projectDescription": "A natural-language financial analytics agent for Northwind Labs that answers questions about revenue, expenses, budgets, and anomalies with real-time charts rendered in a Next.js web chat, backed by Postgres.",
+  "theme": "luma",
+  "primaryColor": "#2563EB",
+  "lightColor": "#EFF6FF",
+  "darkColor": "#1E3A5F",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "architecture"
+            ]
+          },
+          {
+            "group": "Core Features",
+            "pages": [
+              "features/agent-chat",
+              "features/analytics-tools",
+              "features/chart-rendering"
+            ]
+          },
+          {
+            "group": "Data Layer",
+            "pages": [
+              "data/schema",
+              "data/seeding",
+              "data/finance-library"
+            ]
+          },
+          {
+            "group": "Configuration & Deployment",
+            "pages": [
+              "configuration/environment",
+              "configuration/agent-config",
+              "configuration/deployment"
+            ]
+          },
+          {
+            "group": "Development",
+            "pages": [
+              "development/commands",
+              "development/evals",
+              "development/extending"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Finance REST API",
+            "pages": [
+              "api/overview",
+              "api/summary",
+              "api/trend",
+              "api/category-breakdown",
+              "api/cashflow",
+              "api/budget-status",
+              "api/anomalies",
+              "api/data-overview"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Natural-language financial Q&A powered by Mistral AI (mistral-medium-2508)",
+    "Eight analytics tools: summary, trend, category breakdown, cashflow, budget status, anomaly detection, profitability, and data overview",
+    "Interactive Recharts visualizations rendered inline in the web chat",
+    "Finance REST API sharing the same analytics library as the agent tools",
+    "Deterministic synthetic Postgres dataset with ~3 years of authored financial stories",
+    "Session-aware dynamic instructions that inject current date and live data range at runtime",
+    "Statistical anomaly detection using per-category mean + stddev thresholds",
+    "Evaluation suite (eve evals) with regression tests for known model failure modes"
+  ],
+  "publicApiSurface": [
+    "GET /api/finance/summary?from=&to=",
+    "GET /api/finance/trend?metric=&groupBy=&from=&to=&departments=",
+    "GET /api/finance/category-breakdown?from=&to=&metric=&department=&category=",
+    "GET /api/finance/cashflow?from=&to=",
+    "GET /api/finance/budget-status?month=&departments=",
+    "GET /api/finance/anomalies?from=&to=&threshold=&departments=&categories=",
+    "GET /api/finance/profitability?from=&to=&departments=",
+    "GET /api/finance/data-overview",
+    "GET /api/finance/highlights",
+    "getSummary(input: { from, to })",
+    "getTrend(input: { metric, groupBy, from, to, departments? })",
+    "getCategoryBreakdown(input: { from, to, metric?, department?, category? })",
+    "getCashflow(input: { from, to })",
+    "getBudgetStatus(input: { month, departments? })",
+    "getProfitability(input: { from, to, departments? })",
+    "getAnomalies(input: { from, to, threshold?, departments?, categories? })",
+    "getHighlights()",
+    "getDataOverview()"
+  ]
+}

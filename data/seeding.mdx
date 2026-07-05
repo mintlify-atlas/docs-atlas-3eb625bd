@@ -1,0 +1,78 @@
+---
+title: "Seeding Synthetic Financial Data for Development"
+sidebarTitle: "Seeding"
+description: "The seed script generates ~3 years of deterministic synthetic Postgres data using a fixed-seed RNG, with authored financial stories so every chart type has something real to show."
+---
+
+Real financial data is sensitive, hard to share, and usually messy in ways that obscure the features you're trying to demonstrate. This project uses synthetic data instead — generated once by a deterministic script and committed to the development workflow. Because the random number generator is seeded with a fixed value, every developer who runs the seed script gets identical rows. The data isn't just random noise either: it was authored with specific financial stories so that every chart type — trends, anomalies, budget comparisons, category breakdowns — has something genuinely interesting to show rather than a flat line or uniform noise.
+
+## Running the Seed
+
+Apply the schema first, then run the seed script. Both commands are defined as `pnpm` scripts in the project root:
+
+```bash
+pnpm db:migrate   # apply schema
+pnpm db:seed      # generate ~3 years of data
+```
+
+`db:migrate` runs `db/migrate.ts`, which reads `db/schema.sql` and applies it via `sql.unsafe()`. It uses `CREATE TABLE IF NOT EXISTS` and `CREATE INDEX IF NOT EXISTS`, so running it against an already-initialized database is safe — it won't drop or recreate anything.
+
+`db:seed` runs `db/seed.ts`. It opens a transaction, `TRUNCATE`s all four tables with `RESTART IDENTITY CASCADE`, then bulk-inserts departments, categories, transactions (in batches of 500), and budgets. The seed covers 36 months ending at June 2026, producing a few thousand transaction rows and one budget row per department per month (180 budget rows total).
+
+## Determinism
+
+The seed uses `mulberry32` from `agent/lib/rng.ts` — a small, fast pseudo-random number generator initialized with the fixed seed `2026`. Calling `mulberry32(2026)` always produces the same sequence of floats regardless of Node version or platform, so rerunning the seed always reproduces the exact same transaction amounts, dates, and descriptions.
+
+```ts
+// agent/lib/rng.ts
+export function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+```
+
+The seed script calls `rand()` in a fixed order for every jitter and random day offset, so inserting rows in a different order or adding conditional branches would shift the sequence. If you modify the seed script, re-verify the integration tests (see Re-seeding below).
+
+## Authored Financial Stories
+
+The seeded data contains deliberate patterns that make each analytic meaningful. These aren't accidental byproducts of the RNG — they were explicitly coded into the generation logic:
+
+1. **Yearly seasonality + slow multi-year growth trend on revenue.** Revenue follows a `sin`-wave seasonal curve with a 15% amplitude and compounds at ~1% per month. Trend charts show a clear upward arc with repeating peaks and troughs across all three years.
+
+2. **Subscription revenue compounding faster than the rest of the business, with a recurring ~yearly churn dip.** Subscription Revenue grows at 4.5% per month (much faster than the base 1%) and takes a 28% hit every 14 months, simulating a real SaaS churn cycle. This makes `get_trend` with `groupBy: "department"` on income show Subscription pulling ahead visibly across the window.
+
+3. **Marketing Advertising spend spiking on a recurring campaign cadence.** Every 8 months, the Marketing department's Advertising spend multiplies by 3.2×. Three campaign cycles fit in the 36-month window, giving anomaly detection a real, repeating pattern to describe rather than a one-time outlier.
+
+4. **Cloud Infrastructure step-change (platform migration) + two autoscaling/data-transfer incident months.** Engineering's Cloud Infrastructure cost jumps 60% at month 9 (the platform migration), then spikes 2.4× at month 15 (autoscaling incident) and 2.0× at month 27 (data transfer overage). The descriptions on those rows are labeled explicitly, so the agent can surface them by name.
+
+5. **Two Contractors project ramps (bell-curve spend) at different points in the 3-year window.** Contractor spend follows Gaussian bell curves peaking around months 7 and 24, modeled as `exp(-((m - 7)² / 8)) + exp(-((m - 24)² / 10))`. This creates a ramp-up-and-wind-down shape across both Engineering and Operations rather than a flat average — a more realistic project spend pattern.
+
+6. **Two Recruiting hiring pushes a year apart.** Sales and Engineering both have elevated recruiting spend during months 12–14 and again during months 24–26, with sparse low-level activity in between. Budget-vs-actual charts show two visible hiring push periods.
+
+7. **One-off Office (relocation) and Travel (conference) spikes — anomalies aren't always in the same departments.** Operations gets a one-time office relocation spike at month 20; Sales gets a one-time conference travel spike at month 9. These two events spread outlier variety across a third and fourth category, so anomaly detection doesn't always point at Marketing and Engineering.
+
+<Note>
+  The seed data is intentionally rich — it's not just noise. Specific stories ensure anomaly detection has real outliers to find, budget charts show over/under patterns, and trend charts show growth curves worth discussing.
+</Note>
+
+## Re-seeding
+
+The seed is deterministic, so you almost never need to regenerate it. The only reasons to reseed are:
+
+- You've changed the schema and need to repopulate with the new structure.
+- You've modified `db/seed.ts` to add a new financial story or adjust parameters.
+- Your database was accidentally corrupted or wiped.
+
+**Never reseed just to "refresh" data** — it produces exactly the same rows as the last seed run. If you do reseed, verify the analytics library still returns correct values against the new data by running the integration tests:
+
+```bash
+pnpm exec vitest run agent/lib/finance.test.ts
+```
+
+This requires `DATABASE_URL` to be set in `.env.local` pointing at the database you just seeded. The tests exercise all exported functions and assert on specific numeric results, so any unintended change to the generation logic will surface as a test failure rather than silently changing chart output.

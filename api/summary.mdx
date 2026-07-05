@@ -1,0 +1,74 @@
+---
+title: "GET /api/finance/summary — Income and Expense Totals"
+sidebarTitle: "GET /summary"
+description: "GET /api/finance/summary returns total income, expense, and net profit for a date range. Requires from and to query params in YYYY-MM-DD format."
+---
+
+The `/api/finance/summary` endpoint aggregates all transactions in a given date range and returns a single object containing the total income, total expense, and the resulting net profit. It is the simplest of the finance endpoints and is best used when you need a single high-level snapshot of financial performance over a period — for example, to answer "how did the business perform in Q3 2025?" without needing a month-by-month breakdown. Both `from` and `to` dates are inclusive.
+
+## Request
+
+<ParamField query="from" type="string" required>
+  Start of the date range in `YYYY-MM-DD` format. The date is inclusive — transactions on this exact date are included in the totals.
+</ParamField>
+
+<ParamField query="to" type="string" required>
+  End of the date range in `YYYY-MM-DD` format. The date is inclusive — transactions on this exact date are included in the totals.
+</ParamField>
+
+## Response
+
+<ResponseField name="from" type="string">
+  The start date echoed back from the request, in `YYYY-MM-DD` format.
+</ResponseField>
+
+<ResponseField name="to" type="string">
+  The end date echoed back from the request, in `YYYY-MM-DD` format.
+</ResponseField>
+
+<ResponseField name="income" type="number">
+  Total income across all departments and revenue categories in the date range.
+</ResponseField>
+
+<ResponseField name="expense" type="number">
+  Total expense across all departments and expense categories in the date range.
+</ResponseField>
+
+<ResponseField name="net" type="number">
+  Net profit for the period, calculated as `income - expense`. A positive value indicates a profitable period; a negative value indicates a loss.
+</ResponseField>
+
+## Example
+
+### Request
+
+```bash
+curl "http://localhost:3000/api/finance/summary?from=2025-01-01&to=2025-12-31"
+```
+
+### Response
+
+```json
+{
+  "from": "2025-01-01",
+  "to": "2025-12-31",
+  "income": 1250000.00,
+  "expense": 980000.00,
+  "net": 270000.00
+}
+```
+
+## Error Response
+
+If either `from` or `to` is missing, the endpoint returns a `400 Bad Request`:
+
+```json
+{
+  "error": {
+    "formErrors": [],
+    "fieldErrors": {
+      "from": ["Required"]
+    }
+  }
+}
+```

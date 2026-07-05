@@ -1,0 +1,121 @@
+---
+title: "GET /api/finance/anomalies — Statistical Expense Outliers"
+sidebarTitle: "GET /anomalies"
+description: "GET /api/finance/anomalies flags expense transactions exceeding mean plus threshold standard deviations within their category. Filter by department or category."
+---
+
+The `/api/finance/anomalies` endpoint detects statistically unusual expense transactions using a per-category baseline. For each expense category in the date range, the endpoint computes the mean and standard deviation of all transaction amounts within that category. Any individual transaction whose amount exceeds `mean + (threshold × stddev)` is flagged as an anomaly. The default threshold is 2.5 standard deviations, which catches genuine outliers while filtering out normal month-to-month variation. Lowering the threshold (e.g. to `2`) surfaces more anomalies; raising it (e.g. to `3` or above) restricts results to only the most extreme cases.
+
+## Request
+
+<ParamField query="from" type="string" required>
+  Start of the date range in `YYYY-MM-DD` format. Inclusive.
+</ParamField>
+
+<ParamField query="to" type="string" required>
+  End of the date range in `YYYY-MM-DD` format. Inclusive.
+</ParamField>
+
+<ParamField query="threshold" type="number" default="2.5">
+  Standard deviation multiplier used to determine the anomaly cutoff. A transaction is flagged when its amount exceeds `categoryMean + threshold × categoryStdDev`. Must be between `1` and `6`. Defaults to `2.5`.
+</ParamField>
+
+<ParamField query="departments" type="string">
+  Optional comma-separated list of department names. When provided, only anomalies from those departments are returned. Example: `Engineering,Operations`.
+</ParamField>
+
+<ParamField query="categories" type="string">
+  Optional comma-separated list of category names. When provided, only anomalies in those categories are returned. Example: `Travel,Office`.
+</ParamField>
+
+<Note>
+  The statistical baseline (mean and standard deviation) is always computed from **all transactions in the full date range**, regardless of the `departments` or `categories` filters. Those filters only narrow the list of returned anomalies, not the data used to calculate the baseline. This preserves statistical validity — filtering the baseline to a single department would distort the distribution and produce different (less meaningful) σ values.
+</Note>
+
+## Response
+
+The response is an array of `Anomaly` objects sorted by `amount` descending — the largest outliers appear first.
+
+<ResponseField name="id" type="number">
+  The transaction ID from the database.
+</ResponseField>
+
+<ResponseField name="date" type="string">
+  The transaction date in `YYYY-MM-DD` format.
+</ResponseField>
+
+<ResponseField name="amount" type="number">
+  The transaction amount.
+</ResponseField>
+
+<ResponseField name="department" type="string">
+  The department that incurred the transaction.
+</ResponseField>
+
+<ResponseField name="category" type="string">
+  The expense category of the transaction.
+</ResponseField>
+
+<ResponseField name="description" type="string">
+  The human-readable transaction description (e.g. `"Annual cloud infrastructure migration"`).
+</ResponseField>
+
+<ResponseField name="categoryMean" type="number">
+  The mean expense amount for this category across all transactions in the date range. Used as the baseline for the anomaly calculation.
+</ResponseField>
+
+<ResponseField name="categoryStdDev" type="number">
+  The standard deviation of expense amounts for this category across all transactions in the date range.
+</ResponseField>
+
+The deviation in standard deviations for any given anomaly is `(amount - categoryMean) / categoryStdDev`. The chat UI displays this as a "Nσ" label (e.g. "3.2σ above average") using the `fmtSigma` formatter from `app/_components/charts.ts`.
+
+## Examples
+
+### All anomalies with the default threshold
+
+```bash
+curl "http://localhost:3000/api/finance/anomalies?from=2024-01-01&to=2025-12-31"
+```
+
+### Travel and Office anomalies only
+
+```bash
+curl "http://localhost:3000/api/finance/anomalies?from=2024-01-01&to=2025-12-31&categories=Travel,Office"
+```
+
+### Lower threshold to catch more anomalies
+
+```bash
+curl "http://localhost:3000/api/finance/anomalies?from=2024-01-01&to=2025-12-31&threshold=2"
+```
+
+### Example response (excerpt)
+
+```json
+[
+  {
+    "id": 4821,
+    "date": "2024-09-14",
+    "amount": 48200,
+    "department": "Engineering",
+    "category": "Cloud Infrastructure",
+    "description": "Data transfer spike — autoscaling incident",
+    "categoryMean": 11400.50,
+    "categoryStdDev": 9820.30
+  }
+]
+```
+
+## Error Response
+
+```json
+{
+  "error": {
+    "formErrors": [],
+    "fieldErrors": {
+      "threshold": ["Number must be greater than or equal to 1"]
+    }
+  }
+}
+```
