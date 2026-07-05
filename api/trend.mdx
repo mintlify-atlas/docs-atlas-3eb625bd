@@ -1,7 +1,7 @@
 ---
 title: "GET /api/finance/trend — Monthly Time Series Data"
 sidebarTitle: "GET /trend"
-description: "GET /api/finance/trend returns a monthly time series of income or expense, optionally grouped by department. Use for trend, growth, and over-time questions."
+description: "GET /api/finance/trend returns a monthly time series of income or expense, optionally grouped by department. Use for trend and growth-over-time questions."
 ---
 
 The `/api/finance/trend` endpoint returns a time series of income or expense values aggregated by month, making it the right choice for any question about how a metric changes over time. When `groupBy=month` (the default), each row represents one calendar month across the entire company. When `groupBy=department`, the series is split per department so you can compare trajectories side by side — for example, to see which department's spend grew fastest over a quarter. You can also narrow the response to specific departments using the `departments` filter.
@@ -25,7 +25,7 @@ The `/api/finance/trend` endpoint returns a time series of income or expense val
 </ParamField>
 
 <ParamField query="departments" type="string">
-  Optional comma-separated list of department names to include. Only valid when `groupBy=department`. Example: `Engineering,Marketing`. Whitespace around commas is trimmed automatically.
+  Optional comma-separated list of department names to include. Works with both `groupBy=month` (narrows the company-wide aggregate to only those departments) and `groupBy=department` (filters which per-department series are returned). Example: `Engineering,Marketing`. Whitespace around commas is trimmed automatically.
 </ParamField>
 
 ## Response

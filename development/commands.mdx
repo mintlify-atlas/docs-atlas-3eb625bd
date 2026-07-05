@@ -1,5 +1,5 @@
 ---
-title: "Development Commands and Scripts Reference"
+title: "Development Commands and Scripts: Complete Reference"
 sidebarTitle: "Commands"
 description: "All pnpm scripts for the Financial Analytics Agent: dev server, eve headless mode, database migration and seeding, type checking, tests, and evals."
 ---
@@ -17,6 +17,7 @@ The Financial Analytics Agent's development workflow revolves around a small set
 | Command | What it does |
 |---|---|
 | `pnpm dev` | Starts the Next.js development server at [http://localhost:3000](http://localhost:3000). The eve agent is mounted automatically via `withEve()` in `next.config.ts`, so this single command runs the full stack — web chat UI, Finance REST API, and the agent channel — together. |
+| `pnpm dev:eve` | Runs `eve dev` directly (with the eve UI). Use this when you want to iterate on the agent using the built-in eve interface rather than the custom Next.js chat UI. |
 | `pnpm exec eve dev --no-ui` | Starts eve in headless mode without launching a Next.js process. Use this to verify that the agent and its authored tools work correctly in isolation. Because `agent/lib/finance.ts` connects to Postgres directly (no HTTP boundary), the agent is fully functional with no Next.js server running. |
 
 The `--no-ui` flag is particularly useful when iterating on tool logic or instructions, since it skips the full Next.js build and starts the agent loop immediately.

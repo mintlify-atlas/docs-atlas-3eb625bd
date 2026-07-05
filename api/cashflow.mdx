@@ -1,7 +1,7 @@
 ---
 title: "GET /api/finance/cashflow — Monthly Cash Flow Series"
 sidebarTitle: "GET /cashflow"
-description: "GET /api/finance/cashflow returns monthly income, expense, net, and cumulative net profit. Use for cash flow, burn rate, and profitability-over-time questions."
+description: "GET /api/finance/cashflow returns monthly income, expense, net, and cumulative net profit. Use for cash flow, burn rate, and profitability over time."
 ---
 
 The `/api/finance/cashflow` endpoint returns a month-by-month breakdown of income, expense, and net profit, along with a running cumulative net that accumulates from the start of the requested range. Unlike `/api/finance/summary`, which collapses the entire date range into a single set of totals, `/api/finance/cashflow` preserves the monthly structure — making it the right choice for cash flow analysis, burn rate questions, and any chart that needs to show how profitability evolved over time rather than just what it was in aggregate.

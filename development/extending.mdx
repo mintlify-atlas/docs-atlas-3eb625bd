@@ -1,10 +1,10 @@
 ---
-title: "Adding a New Analytic to the Agent and REST API"
+title: "Adding a New Analytic to the Financial Analytics Agent"
 sidebarTitle: "Extending"
-description: "Step-by-step guide to adding a new analytic: define types, write the SQL function, create the agent tool, add the REST route, and register the chart component."
+description: "How to add a new analytic in seven steps: types, SQL function, agent tool, REST route, chart component, tool-result registration, and instructions update."
 ---
 
-Every analytic in the Financial Analytics Agent follows a five-touch pattern: types in `finance.types.ts`, a SQL function in `finance.ts`, an agent tool in `agent/tools/`, a REST route in `app/api/finance/`, and a chart component registered in `app/_components/tool-result/`. The SQL logic lives once — both the agent tool and the REST route call the same shared library function, so there is no duplication and the agent works standalone under `eve dev --no-ui` with no Next.js process running.
+Every analytic in the Financial Analytics Agent follows a seven-step pattern: types in `finance.types.ts`, a SQL function in `finance.ts`, an agent tool in `agent/tools/`, a REST route in `app/api/finance/`, a chart component in `app/_components/tool-result/`, registration in `tool-result/index.tsx`, and a tool description added to `agent/instructions.md`. The SQL logic lives once — both the agent tool and the REST route call the same shared library function, so there is no duplication and the agent works standalone under `eve dev --no-ui` with no Next.js process running.
 
 <Steps>
 

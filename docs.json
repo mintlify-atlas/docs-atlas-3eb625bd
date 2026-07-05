@@ -78,6 +78,7 @@
               "api/cashflow",
               "api/budget-status",
               "api/anomalies",
+              "api/profitability",
               "api/data-overview"
             ]
           }

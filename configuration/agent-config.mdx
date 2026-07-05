@@ -1,7 +1,7 @@
 ---
-title: "Eve Agent Configuration: Model and Instructions"
+title: "Agent Configuration: Model, Context, and Instructions"
 sidebarTitle: "Agent Config"
-description: "The eve agent uses Mistral mistral-medium-2508 with a 128K context window, 70% compaction threshold, and dynamic instructions that inject today's date each session."
+description: "Configure the eve agent's model, context window, and compaction threshold. A dynamic resolver injects today's date and data range at each session start."
 ---
 
 The agent is configured in `agent/agent.ts` using eve's `defineAgent` function. Three settings drive its runtime behaviour: the model selection, the context window size, and the compaction threshold. A two-part instructions system — a static persona file and a dynamic resolver — ensures the agent always has accurate date context without requiring manual updates after each deploy. The HTTP channel is defined separately in `agent/channels/eve.ts` and controls how the agent is reached from the browser.

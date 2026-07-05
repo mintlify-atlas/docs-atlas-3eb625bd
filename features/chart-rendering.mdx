@@ -68,7 +68,7 @@ The same file also exports `DataOverviewTiles` for `get_data_overview`, which re
 
 Renders the output of `get_profitability`. Displays a grouped `BarChart` with an Income bar and an Expense bar per department. Rows are sorted most-profitable-first by the analytics library, so the highest-net department appears first without any client-side re-sort.
 
-A dedicated `ProfitTooltip` shows Income, Expense, Net (in green or red by sign), and Margin when the department booked revenue. When `margin` is `null` (a cost-center department), the margin row is omitted from the tooltip entirely — it is shown as N/A rather than 0%, because 0% would wrongly imply break-even.
+A dedicated `ProfitTooltip` shows Income, Expense, Net (in green or red by sign), and Margin when the department booked revenue. When `margin` is `null` (a cost-center department), the margin row is omitted from the tooltip entirely — a null renders nothing rather than a misleading 0%, because 0% would wrongly imply break-even.
 
 ---
 
@@ -122,7 +122,7 @@ Charts degrade gracefully when the data shape doesn't support the default form:
 
 ## ToolResult entry point (`index.tsx`)
 
-`index.tsx` is the **only file** outside the `tool-result/` folder that imports from it. It exports three things:
+`index.tsx` is the **only file** outside the `tool-result/` folder that imports from it. It exports four things:
 
 | Export | Purpose |
 |---|---|

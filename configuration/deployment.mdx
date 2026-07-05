@@ -1,7 +1,7 @@
 ---
-title: "Deploy Financial Analytics Agent to Vercel"
+title: "Deploying the Financial Analytics Agent to Vercel"
 sidebarTitle: "Deployment"
-description: "Deploy the Financial Analytics Agent as a single Vercel project with Neon Postgres. Run migrations and seed once against the provisioned database, then deploy."
+description: "Ship the agent as a single Vercel project with Neon Postgres. Link the project, pull env vars, run migrations and the seed once, then deploy to production."
 ---
 
 The Financial Analytics Agent ships as a single Vercel project — the Next.js web chat UI, the finance REST API, and the eve agent are all served from the same origin, so there are no cross-origin concerns and no per-service base URL variables to manage. The database is a Neon Postgres instance provisioned through the Vercel Marketplace, which automatically injects `DATABASE_URL` into the project's environment. After linking the project and provisioning the database, you run migrations and the seed script once, then deploy.

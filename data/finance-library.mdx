@@ -1,7 +1,7 @@
 ---
-title: "Finance Analytics Library: Shared SQL Functions"
+title: "Finance Analytics Library: Functions and Type Definitions"
 sidebarTitle: "Finance Library"
-description: "agent/lib/finance.ts exports typed async functions used by both the REST API routes and the agent tools, keeping all analytics SQL in one maintainable place."
+description: "Nine typed async functions shared by every agent tool and REST route, with design notes on LEFT JOIN profitability and anomaly baseline computation."
 ---
 
 Every chart, every agent tool response, and every REST API endpoint in this project draws from the same source of SQL truth: `agent/lib/finance.ts`. Rather than embedding query logic inside individual route handlers or tool definitions, the library centralizes all analytics SQL in one file. The agent tools in `agent/tools/*` are thin `defineTool` + Zod wrappers that call into these functions and return their output verbatim. The REST routes under `app/api/finance/*` do the same via `parseQuery`. This means fixing a query, adding a filter, or changing how a value is computed happens in exactly one place, and both consumers benefit immediately.

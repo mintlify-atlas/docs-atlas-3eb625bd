@@ -1,7 +1,7 @@
 ---
 title: "Finance REST API: Read-Only Analytics Endpoints"
 sidebarTitle: "Overview"
-description: "The Finance REST API exposes eight read-only GET endpoints under /api/finance/, all backed by the same shared analytics library used by the AI agent tools."
+description: "The Finance REST API exposes nine read-only GET endpoints under /api/finance/, all backed by the same shared analytics library used by the AI agent tools."
 ---
 
 The Finance REST API is a set of read-only HTTP endpoints that expose the same analytical queries powering the AI agent. Every route under `/api/finance/` is a thin wrapper around `agent/lib/finance.ts` — the shared library that both the REST routes and the agent's authored tools call into directly. This means the REST API and the agent always return identical numbers for the same inputs; there is no separate data path, no synchronisation lag, and no extra service to run.
@@ -31,10 +31,9 @@ No authentication is required. The eve channel is configured with `none()` auth,
 | `GET` | `/api/finance/cashflow` | Monthly income, expense, net, and cumulative net profit |
 | `GET` | `/api/finance/budget-status` | Budget vs actual expense per department for a single month |
 | `GET` | `/api/finance/anomalies` | Expense transactions that exceed the per-category statistical baseline |
+| `GET` | `/api/finance/profitability` | Income, expense, net profit, and margin per department for a date range |
 | `GET` | `/api/finance/data-overview` | Dataset metadata: date coverage, row counts, department and category counts |
 | `GET` | `/api/finance/highlights` | Richer dataset meta including fastest-growing category, most over-budget department, and top anomaly (used by the chat UI's suggested question chips) |
-
-There is also a `GET /api/finance/profitability` endpoint that returns income, expense, net profit, and margin per department for a date range. It is not covered in detail in these pages but follows the same conventions described here.
 
 ## Error Handling
 
@@ -82,6 +81,9 @@ All date parameters (`from`, `to`, and `month`) are plain `YYYY-MM-DD` strings. 
   </Card>
   <Card title="GET /anomalies" href="/api/anomalies">
     Statistical outlier transactions flagged by per-category mean and stddev.
+  </Card>
+  <Card title="GET /profitability" href="/api/profitability">
+    Income, expense, net profit, and margin per department for a date range.
   </Card>
   <Card title="GET /data-overview" href="/api/data-overview">
     Dataset metadata: date coverage, transaction counts, and category breakdown.

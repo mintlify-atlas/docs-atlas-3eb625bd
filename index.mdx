@@ -1,7 +1,7 @@
 ---
-title: "Financial Analytics Agent"
+title: "Financial Analytics Agent: Mistral Finance Chat Demo"
 sidebarTitle: "Home"
-description: "An AI-powered financial analytics agent for Northwind Labs. Ask natural-language questions about revenue, expenses, budgets, and anomalies — get real charts back."
+description: "A full-stack demo pairing a Mistral AI agent with a Next.js chat UI. Ask natural-language finance questions and get real Recharts visualizations back."
 ---
 
 The Financial Analytics Agent is a full-stack demo application that pairs a Mistral-powered AI agent with a Next.js web chat UI. Ask questions like "How did marketing spend trend last quarter?" or "Which department went over budget this month?" — the agent calls the right analytics tool, fetches live data from Postgres, and renders an interactive chart directly in the chat alongside a concise interpretation.
@@ -64,7 +64,7 @@ The agent acts as a senior financial analyst for a fictional company. It never i
     ```
   </Step>
   <Step title="Set up environment variables">
-    Copy `.env.example` to `.env.local` and add your `DATABASE_URL` and Mistral API credentials.
+    Create a `.env.local` file at the project root and add your `DATABASE_URL` and `MISTRAL_API_KEY`. This file is gitignored — never commit it.
   </Step>
   <Step title="Migrate and seed the database">
     ```bash

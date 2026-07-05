@@ -1,7 +1,7 @@
 ---
 title: "Agent Evaluation Suite: Regression Tests for AI Behavior"
 sidebarTitle: "Evals"
-description: "The eval suite uses eve's deterministic eval framework to guard against known model failure modes: category filter correctness, period comparison direction, and date range handling."
+description: "Regression evals guard against known model failures: category filter bugs, wrong comparison direction, department scoping, and date-range fabrication."
 ---
 
 AI agents have a fundamentally different failure mode than conventional software: a code change that looks correct can silently break model behavior, and switching to a newer or different model can reintroduce bugs that had been working fine. The Financial Analytics Agent's eval suite exists to make these regressions visible. Every eval in `evals/` is a regression test for a real observed failure — the model stated the wrong direction for a period comparison, returned too many rows by ignoring a category filter, or fabricated data for a date range outside the seeded window. Running the suite after any change to tools, instructions, or the underlying model tells you immediately whether the behaviors you've established are still holding.

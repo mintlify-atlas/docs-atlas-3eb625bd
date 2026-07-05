@@ -1,7 +1,7 @@
 ---
-title: "Environment Variables and Local Configuration"
+title: "Environment Variables and Local Dev Configuration"
 sidebarTitle: "Environment"
-description: "Configure DATABASE_URL and Mistral API credentials in .env.local for local development. Vercel environment variables cover production deployment via the dashboard."
+description: "Configure DATABASE_URL and MISTRAL_API_KEY in .env.local for local development. Production values are managed in the Vercel dashboard."
 ---
 
 The Financial Analytics Agent requires two environment variables to run: a Postgres connection string for the Neon database and a Mistral API key for the AI model. In local development these live in a `.env.local` file at the project root; in production they are managed through the Vercel dashboard or pulled automatically via the Neon Marketplace integration.

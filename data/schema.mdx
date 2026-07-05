@@ -1,7 +1,7 @@
 ---
-title: "Postgres Database Schema for Financial Analytics"
+title: "Financial Analytics Database Schema: Tables and Indexes"
 sidebarTitle: "Schema"
-description: "The financial analytics database uses four Postgres tables — departments, categories, transactions, and budgets — with indexes optimized for date and department queries."
+description: "Documents the four Postgres tables and their column definitions, the eleven seeded categories, five departments, and the three query-covering indexes."
 ---
 
 The data model is intentionally flat and narrow. Four tables are all that's needed to represent a multi-department company's income, expenses, and monthly budgets across several years. Departments and categories are small, static lookup tables that give every transaction a human-readable label without duplicating strings. The `transactions` table is the central fact table — every dollar that moved is one row there. The `budgets` table records what each department planned to spend each month, enabling the budget-vs-actual comparisons that `getBudgetStatus` powers. Keeping the model this lean means every analytic query is a straightforward `GROUP BY` with a couple of joins, which makes the SQL in `agent/lib/finance.ts` easy to read and fast to run.

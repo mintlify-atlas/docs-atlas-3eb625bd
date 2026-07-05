@@ -1,7 +1,7 @@
 ---
-title: "Seeding Synthetic Financial Data for Development"
+title: "Seeding the Financial Analytics Database with Synthetic Data"
 sidebarTitle: "Seeding"
-description: "The seed script generates ~3 years of deterministic synthetic Postgres data using a fixed-seed RNG, with authored financial stories so every chart type has something real to show."
+description: "Generates three years of deterministic synthetic Postgres data with seven authored financial stories so every chart type has real patterns to show."
 ---
 
 Real financial data is sensitive, hard to share, and usually messy in ways that obscure the features you're trying to demonstrate. This project uses synthetic data instead — generated once by a deterministic script and committed to the development workflow. Because the random number generator is seeded with a fixed value, every developer who runs the seed script gets identical rows. The data isn't just random noise either: it was authored with specific financial stories so that every chart type — trends, anomalies, budget comparisons, category breakdowns — has something genuinely interesting to show rather than a flat line or uniform noise.
@@ -45,7 +45,7 @@ The seeded data contains deliberate patterns that make each analytic meaningful.
 
 1. **Yearly seasonality + slow multi-year growth trend on revenue.** Revenue follows a `sin`-wave seasonal curve with a 15% amplitude and compounds at ~1% per month. Trend charts show a clear upward arc with repeating peaks and troughs across all three years.
 
-2. **Subscription revenue compounding faster than the rest of the business, with a recurring ~yearly churn dip.** Subscription Revenue grows at 4.5% per month (much faster than the base 1%) and takes a 28% hit every 14 months, simulating a real SaaS churn cycle. This makes `get_trend` with `groupBy: "department"` on income show Subscription pulling ahead visibly across the window.
+2. **Subscription revenue compounding faster than the rest of the business, with a recurring ~yearly churn dip.** Subscription Revenue grows at 4.5% per month (much faster than the base 1%) and takes a 28% hit every 14 months, simulating a real SaaS churn cycle. A category breakdown over the full 36-month window shows Subscription Revenue expanding its share of total income noticeably relative to the other revenue lines.
 
 3. **Marketing Advertising spend spiking on a recurring campaign cadence.** Every 8 months, the Marketing department's Advertising spend multiplies by 3.2×. Three campaign cycles fit in the 36-month window, giving anomaly detection a real, repeating pattern to describe rather than a one-time outlier.
 

@@ -1,7 +1,7 @@
 ---
 title: "GET /api/finance/anomalies — Statistical Expense Outliers"
 sidebarTitle: "GET /anomalies"
-description: "GET /api/finance/anomalies flags expense transactions exceeding mean plus threshold standard deviations within their category. Filter by department or category."
+description: "GET /api/finance/anomalies flags expense transactions exceeding mean plus N standard deviations per category. Filterable by department and category."
 ---
 
 The `/api/finance/anomalies` endpoint detects statistically unusual expense transactions using a per-category baseline. For each expense category in the date range, the endpoint computes the mean and standard deviation of all transaction amounts within that category. Any individual transaction whose amount exceeds `mean + (threshold × stddev)` is flagged as an anomaly. The default threshold is 2.5 standard deviations, which catches genuine outliers while filtering out normal month-to-month variation. Lowering the threshold (e.g. to `2`) surfaces more anomalies; raising it (e.g. to `3` or above) restricts results to only the most extreme cases.
